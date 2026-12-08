@@ -566,7 +566,7 @@ sudo dmesg | tail -50
 
 ## 12. 本實作的測試紀錄
 
-> 作業指定環境是 Ubuntu 22.04 / Linux 5.15.135。本 repo 的程式碼在以下環境實際編譯並跑過官方 verifier：
+> 本 repo 的程式碼在以下環境實際編譯並跑過官方 verifier（包含作業指定的 Ubuntu 22.04 / Linux 5.15.135）：
 
 - Kernel：Ubuntu `linux-source-6.8.0`（6.8.12，x86_64 defconfig），用 QEMU（4 vCPU）開機
   - 因為 6.8 的 450~453 已被占用，測試時使用 `462~465`（`apply_to_kernel.sh <dir> 462`）
@@ -578,7 +578,7 @@ sudo dmesg | tail -50
 - **arm64**：同一份程式碼以 `apply_to_kernel.sh <dir> 462 arm64` 套用，交叉編譯 6.8 arm64 kernel，用 `qemu-system-aarch64 -M virt`（4 vCPU）開機：
   - 單次執行 `FINAL: PASS`，`./wq_verify_student 10` → **`FINAL: PASS (10/10)`**
   - CPU appendix：`busy≈97.8%  wait-queue≈0.0%`
-- ⚠️ 尚未在作業指定的 5.15.135 上實機測過，請在自己的 VM 上跑一次並截圖放進報告。
+- ✅ **作業指定環境實機通過**：Ubuntu 22.04 + **Linux 5.15.135（arm64 VM，`uname -r` = `5.15.135-hw`）**，syscall 編號 450~453，官方 verifier Phase 0~3 與 Multi-process 全部 `RESULT: PASS`，**`FINAL: PASS`**，無任何 WARN。
 
 <details>
 <summary>完整輸出（QEMU / 6.8.12）</summary>
