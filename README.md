@@ -101,7 +101,19 @@ Linux 裡「thread」和「process」都是一個 `task_struct`；同 process �
 
 ## 4. 環境需求
 
-- 作業驗證環境：**Ubuntu 22.04 + Linux 5.15.135（x86_64）**
+- 作業驗證環境：**Ubuntu 22.04 + Linux 5.15.135**
+- **先確認你的 VM 是哪種 CPU 架構**（非常重要，兩種架構登記 syscall 的檔案不一樣）：
+
+```bash
+uname -m
+```
+
+| 輸出 | 架構 | 常見情況 | syscall 要登記在 |
+|---|---|---|---|
+| `x86_64` | x86_64 | Windows / Intel Mac 上的 VirtualBox、VMware | `arch/x86/entry/syscalls/syscall_64.tbl` |
+| `aarch64` | **arm64** | **M 系列 Mac 上的 UTM / Parallels / VMware Fusion** | `include/uapi/asm-generic/unistd.h` |
+
+> ⚠️ 在 arm64 上只改 `syscall_64.tbl` 是**沒用的**（arm64 根本不會讀那個檔），結果會是 syscall 函式有編進 kernel，但 verifier 跑出 `FATAL: stats failed: Function not implemented`。
 - 建議 VM：4 核以上、8 GB RAM、**硬碟剩 40 GB 以上**（編 kernel 很吃空間）
 - 編譯工具：
 
@@ -143,10 +155,12 @@ tar xf linux-5.15.135.tar.xz
 ~/linux-project2-waitqueue/scripts/apply_to_kernel.sh ~/linux-5.15.135 450
 ```
 
-腳本會：
+腳本會自動用 `uname -m` 判斷架構（也可以在最後加 `x86_64` 或 `arm64` 強制指定），然後：
 1. 把 `kernel/mycall/` 複製到 kernel 原始碼的 `kernel/mycall/`
 2. 在 `kernel/Makefile` 加上 `obj-y += mycall/`
-3. 在 `arch/x86/entry/syscalls/syscall_64.tbl` 加上 450~453 四個 syscall
+3. 登記 450~453 四個 syscall 編號：
+   - x86_64：`arch/x86/entry/syscalls/syscall_64.tbl`
+   - arm64：`include/uapi/asm-generic/unistd.h`（同時把 `__NR_syscalls` 從 450 改成 454）
 4. 在 `include/linux/syscalls.h` 加上函式宣告
 
 若編號已被占用，腳本會直接報錯並告訴你是誰占用，換一個起始號碼重跑即可。腳本可以重複執行，不會重複加入。
@@ -271,7 +285,9 @@ obj-y := my_wait_queue.o
 obj-y += mycall/
 ```
 
-### 6.3 `arch/x86/entry/syscalls/syscall_64.tbl`
+### 6.3（x86_64）`arch/x86/entry/syscalls/syscall_64.tbl`
+
+> arm64 請跳到 [6.3b](#63barm64includeuapiasm-genericunistdh)。
 
 在 `449 common futex_waitv sys_futex_waitv` 那行**下面**（一定要在 512 開始的 x32 區段之前）加入：
 
@@ -283,6 +299,41 @@ obj-y += mycall/
 ```
 
 > 第三欄是名字、第四欄是 entry point，會對應到 `SYSCALL_DEFINEx(名字, ...)` 產生的 `sys_名字`，兩邊名字必須一致。
+
+### 6.3b（arm64）`include/uapi/asm-generic/unistd.h`
+
+arm64 沒有 `.tbl` 檔，syscall 表是由這個 header 用 `__SYSCALL()` 巨集產生的。找到檔案中段這幾行（5.15 的最後一個 syscall 是 449 `futex_waitv`）：
+
+```c
+#define __NR_futex_waitv 449
+__SYSCALL(__NR_futex_waitv, sys_futex_waitv)
+
+#undef __NR_syscalls
+#define __NR_syscalls 450
+```
+
+改成：
+
+```c
+#define __NR_futex_waitv 449
+__SYSCALL(__NR_futex_waitv, sys_futex_waitv)
+
+#define __NR_get_wait_queue_stats 450
+__SYSCALL(__NR_get_wait_queue_stats, sys_get_wait_queue_stats)
+#define __NR_enter_wait_queue 451
+__SYSCALL(__NR_enter_wait_queue, sys_enter_wait_queue)
+#define __NR_clean_wait_queue 452
+__SYSCALL(__NR_clean_wait_queue, sys_clean_wait_queue)
+#define __NR_my_get_thread_kernel_info 453
+__SYSCALL(__NR_my_get_thread_kernel_info, sys_my_get_thread_kernel_info)
+
+#undef __NR_syscalls
+#define __NR_syscalls 454
+```
+
+> - **`__NR_syscalls` 一定要改成 454**：它決定 syscall 表的大小，沒改的話 450 以上的號碼會被當成不存在 → `Function not implemented`。
+> - `__SYSCALL(編號, sys_名字)` 裡的 `sys_名字` 要和 `SYSCALL_DEFINEx(名字, ...)` 一致；arm64 會自動對應到 `__arm64_sys_名字`。
+> - 改完要**重新編譯並安裝**，`make` 會因為 header 變動而重編很多檔案，屬正常現象。
 
 ### 6.4 `include/linux/syscalls.h`
 
@@ -460,7 +511,7 @@ WQ_TIMEOUT_SCALE=3 ./wq_verify_student
 | 編譯時 `No rule to make target 'debian/canonical-certs.pem'` | 沒清空 `SYSTEM_TRUSTED_KEYS`/`SYSTEM_REVOCATION_KEYS`，見 Step 3 |
 | 編譯時 `BTF: .tmp_vmlinux.btf: pahole is not available` | 安裝 `dwarves`，或 `scripts/config --disable DEBUG_INFO_BTF` |
 | `No space left on device` | 硬碟不夠，擴大 VM 磁碟，或關掉 `DEBUG_INFO`，或用 `make localmodconfig` |
-| verifier：`FATAL: get_wait_queue_stats: Function not implemented` | 你開的不是新 kernel（`uname -r` 確認），或 verifier 編號和 syscall table 不一致 |
+| verifier：`FATAL: stats failed: Function not implemented` | ① 開的不是新 kernel（`uname -r` 確認）② verifier 編號和 syscall 表不一致 ③ **arm64 VM 卻只改了 `syscall_64.tbl`**：用 `sudo grep wait_queue /proc/kallsyms` 若看到 `__arm64_sys_...` 就是這個情況，請照 [6.3b](#63barm64includeuapiasm-genericunistdh) 改 `unistd.h` 後重編 |
 | `FATAL: ABI mismatch` | `my_queue_stats.h` 的 layout 被改過，或 kernel / verifier 用了不同版本的 header |
 | `FATAL: tid/tgid mismatch` / `pid/tgid mismatch` | 用了 `current->pid` 而在 container/PID namespace 裡跑；改用 `task_pid_vnr()` / `task_tgid_vnr()` |
 | `FATAL: kinfo incomplete or invalid kernel pointers` | kinfo 沒回傳 > 0，或某個指標是 0 / 是 userspace 位址 / 兩個欄位填成同一個值 |
@@ -524,6 +575,9 @@ sudo dmesg | tail -50
   - 單次執行：Phase 0~3 與 Multi-process 全部 `RESULT: PASS`，`FINAL: PASS`
   - `./wq_verify_student 20`：**`FINAL: PASS (20/20)`**，無任何 WARN
   - CPU appendix：`busy≈99.9%  wait-queue≈0.0%`
+- **arm64**：同一份程式碼以 `apply_to_kernel.sh <dir> 462 arm64` 套用，交叉編譯 6.8 arm64 kernel，用 `qemu-system-aarch64 -M virt`（4 vCPU）開機：
+  - 單次執行 `FINAL: PASS`，`./wq_verify_student 10` → **`FINAL: PASS (10/10)`**
+  - CPU appendix：`busy≈97.8%  wait-queue≈0.0%`
 - ⚠️ 尚未在作業指定的 5.15.135 上實機測過，請在自己的 VM 上跑一次並截圖放進報告。
 
 <details>
