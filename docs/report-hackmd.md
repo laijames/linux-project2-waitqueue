@@ -11,8 +11,6 @@ tags: Linux, OS, kernel
 
 | 姓名 | 學號 |
 |---|---|
-| 賴丞寬 | 115522010 |
-| （姓名） | （學號） |
 | （姓名） | （學號） |
 | （姓名） | （學號） |
 
@@ -347,94 +345,19 @@ gcc -std=gnu11 -Wall -Wextra -O2 wq_verify_student.c -o wq_verify_student -pthre
 ./wq_verify_student
 ```
 
-（請在這裡貼上終端機截圖：`uname -r` 與 `./wq_verify_student` 的完整輸出）
+<!-- 👉 截圖 1 放這裡：./wq_verify_student 的完整輸出（拖進 HackMD 編輯器就會自動上傳） -->
 
-<!-- 把截圖拖進 HackMD 編輯器就會自動上傳，例如：
-![verifier](https://hackmd.io/_uploads/xxxx.png)
--->
-
-:::spoiler 終端機輸出（文字版）
-```
-$ uname -r
-5.15.135-hw
-$ ./wq_verify_student
-================================================================
- 2026 Linux Project 2 Verifier
-================================================================
-NR: stats=450 enter=451 clean=452 kinfo=453
-Legend: TID TGID Q St ret | Task=task_struct* | PGD | KStack
-Same process -> same TGID+PGD; different TID+Task+KStack
-RESULT / FINAL are scored; State S/R is observational only
-[Main] TID=1246 TGID=1246 Task=0xffff3b7931e1c100 PGD=0xffff3b79eeeda000 KStack=0xffff800008fc8000
-
-[Phase 0] Invalid queue_id / NULL pointer
-  q=0     enter=-1  clean=-1  (expect both < 0)
-  q=4     enter=-1  clean=-1  (expect both < 0)
-  q=-1    enter=-1  clean=-1  (expect both < 0)
-  q=100   enter=-1  clean=-1  (expect both < 0)
-  stats(NULL)=-1  (expect < 0)
-  kinfo(NULL)=-1  (expect <= 0)
-RESULT: PASS
-
-[Phase 1] Isolation + same-process identity (Q1/Q2/Q3)
-  before wake (same TGID+PGD, distinct TID/Task/KStack)
-  ID  TID     TGID    Q  St  ret  Task               PGD                KStack
-  1   1249    1246    1  S   n/a  0xffff3b7931e2e180 0xffff3b79eeeda000 0xffff800008fc0000
-  2   1250    1246    2  S   n/a  0xffff3b7931e2d140 0xffff3b79eeeda000 0xffff80000b658000
-  3   1251    1246    3  S   n/a  0xffff3b7931e2b0c0 0xffff3b79eeeda000 0xffff800008fd0000
-  isolation of clean(1)/clean(2)/clean(3) OK
-  after wake
-  ID  TID     TGID    Q  St  ret  Task               PGD                KStack
-  1   1249    1246    1  R   0    0xffff3b7931e2e180 0xffff3b79eeeda000 0xffff800008fc0000
-  2   1250    1246    2  R   0    0xffff3b7931e2d140 0xffff3b79eeeda000 0xffff80000b658000
-  3   1251    1246    3  R   0    0xffff3b7931e2b0c0 0xffff3b79eeeda000 0xffff800008fd0000
-RESULT: PASS
-
-[Phase 2] Broadcast (N waiters on Q1) + identity
-  before clean
-  ID  TID     TGID    Q  St  ret  Task               PGD                KStack
-  1   1252    1246    1  S   n/a  0xffff3b7931e18000 0xffff3b79eeeda000 0xffff80000b658000
-  2   1253    1246    1  S   n/a  0xffff3b7931e1b0c0 0xffff3b79eeeda000 0xffff800008fc0000
-  3   1254    1246    1  S   n/a  0xffff3b7931e19040 0xffff3b79eeeda000 0xffff800008fd8000
-  4   1255    1246    1  S   n/a  0xffff3b7931e1a080 0xffff3b79eeeda000 0xffff800008fe0000
-  after clean
-  ID  TID     TGID    Q  St  ret  Task               PGD                KStack
-  1   1252    1246    1  R   0    0xffff3b7931e18000 0xffff3b79eeeda000 0xffff80000b658000
-  2   1253    1246    1  R   0    0xffff3b7931e1b0c0 0xffff3b79eeeda000 0xffff800008fc0000
-  3   1254    1246    1  R   0    0xffff3b7931e19040 0xffff3b79eeeda000 0xffff800008fd8000
-  4   1255    1246    1  R   0    0xffff3b7931e1a080 0xffff3b79eeeda000 0xffff800008fe0000
-RESULT: PASS
-
-[Phase 3] Non-sticky event_seq
-  waiting: done=0 state=S
-  Δ attempts=1  returns=1  seq=2  woken_broadcast=2
-RESULT: PASS
-
-[Appendix] Multi-process (distinct PGDs)
-  (task/kstack VAs may be reused after earlier threads exit)
-  q=1 pid=1257 tgid=1257 ret=0 task=0xffff3b7931e2b0c0 pgd=0xffff3b7928a88000 kstack=0xffff800008fd0000
-  q=2 pid=1258 tgid=1258 ret=0 task=0xffff3b7931e28000 pgd=0xffff3b7928a97000 kstack=0xffff800008fe0000
-  q=3 pid=1259 tgid=1259 ret=0 task=0xffff3b7931e2a080 pgd=0xffff3b7928aa2000 kstack=0xffff800008fe8000
-  summary pgd : 0xffff3b7928a88000 | 0xffff3b7928a97000 | 0xffff3b7928aa2000
-  summary tgid: 1257 | 1258 | 1259
-RESULT: PASS
-
-================================================================
- FINAL: PASS
-================================================================
-```
-:::
 
 結果說明：
 
 - **Phase 0**：不合法的 `queue_id`（0、4、-1、100）和 NULL 指標全部被拒絕，而且被拒絕時沒有改到 `q_event_seq` 和 `q_active`。
 - **Phase 1**：三個 thread 分別睡在 Q1、Q2、Q3，`clean(1)` 只叫醒 Q1，三個 queue 互不影響。
-  - 同一個 process 的 thread：TGID（1246）和 PGD（`0xffff3b79eeeda000`）都相同。
+  - 同一個 process 的 thread：TGID（2318）和 PGD（`0xffff3b79c1991000`）都相同。
   - TID、Task（`task_struct`）、KStack 各不相同。
   - 睡著時 State 是 `S`，被叫醒後變 `R`。
 - **Phase 2**：4 個 thread 睡在 Q1，一次 `clean(1)` 就全部叫醒（broadcast）。
 - **Phase 3**：先 clean 一次，之後才進來的 waiter 必須等「第二次」clean 才會醒。`seq` 剛好增加 2，`woken_broadcast` 也增加 2，證明 `event_seq` 不是一個「永遠 ready」的旗標（non-sticky）。
-- **Appendix**：三個不同的 process 各自睡在一個 queue 上，三者的 PGD 都不同（`...a88000`、`...a97000`、`...aa2000`），TGID 也各自等於自己的 PID。
+- **Appendix**：三個不同的 process 各自睡在一個 queue 上，三者的 PGD 都不同（`0xffff3b79c3fe1000`、`0xffff3b79f63e6000`、`0xffff3b79f5a94000`），也和父行程的 PGD（`0xffff3b79c1991000`）不同，TGID 也各自等於自己的 PID。
 - 最後 **`FINAL: PASS`**。
 
 ### 2. 重複執行（檢查 race condition）
@@ -443,7 +366,9 @@ RESULT: PASS
 ./wq_verify_student 20
 ```
 
-（請在這裡貼上截圖，最後應顯示 `FINAL: PASS (20/20)`）
+<!-- 👉 截圖 2 放這裡：FINAL: PASS (20/20) -->
+
+連續執行 20 次全部通過（`FINAL: PASS (20/20)`），表示實作沒有偶發的 race condition 或 lost wakeup。
 
 ### 3. Busy-wait 與 wait queue 的 CPU 使用率（不計分）
 
@@ -451,9 +376,11 @@ RESULT: PASS
 WQ_CPU_APPENDIX=1 ./wq_verify_student
 ```
 
-（請在這裡貼上截圖）
+<!-- 👉 截圖 3 放這裡：WQ_CPU_APPENDIX=1 的輸出 -->
 
-在我們的開發測試中，這個測試量到 busy-wait 的 thread 約 98%～100% CPU，睡在 wait queue 上的 thread 約 0%。busy thread 的狀態是 `R`，wait queue thread 的狀態是 `S`。
+在約 2 秒的量測中，busy-wait 的 thread 用了約 **70.5%** CPU，狀態是 `R`；睡在 wait queue 上的 thread 是 **0.0%**，狀態是 `S`。
+
+busy-wait 沒有到 100%，是因為測試在 VM 裡跑：這個 thread 要和其他 task（包括 verifier 本身的 main thread）分享 vCPU，而且 hypervisor 也會排程 vCPU，所以它不一定能獨占整整 2 秒的 CPU 時間。但兩者的差距仍然非常明顯：一個一直在消耗 CPU，另一個完全不佔 CPU。
 
 ---
 
@@ -473,7 +400,7 @@ Linux 排程的基本單位是 **task**，每個 thread 在 kernel 裡都是一�
 
 所以 `getpid()` 實際回傳的是 TGID（同一個 process 的 thread 都一樣），`gettid()` 回傳的是 TID（每個 thread 都不同）。
 
-在我們的結果中，Phase 1、2 的所有 thread TGID 都是 1246，也就是 main thread 的 TID；但它們的 TID 是 1249～1255，各不相同。
+在我們的結果中，main thread 的 TID = TGID = 2318；Phase 1、2 的所有 thread TGID 也都是 2318，但它們的 TID 是 2320～2326，各不相同。
 
 ### Q3. 為什麼同一個 process 的 thread PGD 相同，但每個 thread 仍然可以各自在 wait queue 上 block？
 
@@ -484,7 +411,7 @@ Linux 排程的基本單位是 **task**，每個 thread 在 kernel 裡都是一�
 - **進入 wait queue 時**：被掛到 `wait_queue_head_t` 串列上的，是一個指向「這個 task」的 `wait_queue_entry`；被設成 `TASK_INTERRUPTIBLE` 的也只有這個 task。
 - **排程**：scheduler 以 task 為單位排程，所以一個 thread 睡著了，同 process 的其他 thread 還是可以照常執行。
 
-Phase 1 就是這個情況：同一個 process 的三個 thread（PGD 都是 `0xffff3b79eeeda000`）分別睡在 Q1、Q2、Q3。`clean(1)` 只叫醒了 Q1 的那個 thread，另外兩個還在睡。
+Phase 1 就是這個情況：同一個 process 的三個 thread（PGD 都是 `0xffff3b79c1991000`）分別睡在 Q1、Q2、Q3。`clean(1)` 只叫醒了 Q1 的那個 thread，另外兩個還在睡。
 
 ### Q4. `event_seq` 的角色：為什麼光有「喚醒」不足以完整描述「我們在等什麼」？
 
@@ -518,14 +445,14 @@ Phase 1 就是這個情況：同一個 process 的三個 thread（PGD 都是 `0x
 |---|---|---|
 | task 狀態 | 一直是 `R`（running / runnable） | `S`（`TASK_INTERRUPTIBLE`） |
 | 是否在 run queue 上 | 是，scheduler 會一直排它 | 否，scheduler 不會選它 |
-| CPU 使用 | 吃滿一個 CPU 核心（約 100%） | 約 0%，CPU 讓給其他 task |
+| CPU 使用 | 一有機會就佔滿 CPU（理想上約 100%） | 約 0%，CPU 讓給其他 task |
 | 怎麼知道事件發生 | 自己一直重複讀變數 | 產生事件的一方呼叫 `wake_up_all()` 主動通知 |
 | 反應延遲 | 很低（一直在看） | 要經過喚醒和排程 |
 | 適合的情況 | 等待時間極短（例如 kernel 的 spinlock） | 等待時間長或不確定 |
 
 busy-wait 會浪費 CPU 時間和電力，還會搶走其他 task 的執行時間，甚至包括負責產生事件的那個 task，反而讓事件更晚發生。block 則是把「何時該醒」交給 kernel，等待期間完全不佔 CPU。
 
-`WQ_CPU_APPENDIX=1` 的量測結果也證實了這一點：busy-wait thread 約 100% CPU，狀態 `R`；wait queue thread 約 0%，狀態 `S`。
+`WQ_CPU_APPENDIX=1` 的量測結果也證實了這一點：busy-wait thread 約 70.5% CPU，狀態 `R`；wait queue thread 是 0.0%，狀態 `S`。（busy-wait 沒有到 100% 是因為在 VM 中要和其他 task 分享 vCPU，但它只要拿到 CPU 就是在空轉。）
 
 ### Q7. 為什麼 `event_seq` 要在 `wake_up_all()` 之前遞增？
 
@@ -551,4 +478,3 @@ snapshot = 5，睡在 wq 上
 
 1. **arm64 的 syscall table。** 我們的 VM 是 arm64，一開始照 x86 的做法只改 `syscall_64.tbl`，verifier 一直顯示 `Function not implemented`。用 `sudo grep wait_queue /proc/kallsyms` 檢查，發現函式名稱是 `__arm64_sys_...`，函式確實有編進 kernel，問題出在沒有登記進 arm64 的 syscall table。改 `include/uapi/asm-generic/unistd.h`，並把 `__NR_syscalls` 從 450 改成 454 之後就正常了。
 2. **操作順序的重要性。** 「先 snapshot 再 `active_waiters++`」和「先 `event_seq++` 再 `wake_up_all()`」這兩個順序一旦弄反，就可能出現 lost wakeup，而且只有在特定的執行時序下才會發生，很難重現。這讓我們理解 wait queue 為什麼一定要搭配明確的條件一起用。
-3. （可以補充你們自己的心得）
