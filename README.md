@@ -94,6 +94,7 @@ Linux 裡「thread」和「process」都是一個 `task_struct`；同 process �
 ├── scripts/
 │   └── apply_to_kernel.sh          ← 一鍵把 syscall 加進 kernel 原始碼
 └── docs/
+    ├── report-hackmd.md            ← 完整報告（HackMD 格式）
     └── report-answers.md           ← 報告 7 題的參考答案 + Demo 可能被問的問題
 ```
 
@@ -547,6 +548,8 @@ sudo dmesg | tail -50
 5. **喚醒之後**：被叫醒是否代表 task 立刻跑完剩下的 userspace 程式？
 6. **Busy-wait vs State S**：在 userspace 空轉和在 wait queue 上 block 本質上有什麼不同？
 7. 為什麼 `event_seq` 要在 `wake_up_all()` **之前**遞增？
+
+👉 完整報告（HackMD 格式，可直接貼到 HackMD）：[`docs/report-hackmd.md`](docs/report-hackmd.md)
 
 👉 參考答案與 Demo 常見追問整理在 [`docs/report-answers.md`](docs/report-answers.md)。**請用自己的話改寫**，Demo 時助教會現場追問，40% 成績取決於你能不能講清楚。
 
